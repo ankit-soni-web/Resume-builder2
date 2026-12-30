@@ -5,22 +5,43 @@ const STORAGE_KEY = 'resumecraft_resumes_v1';
 const APPLICATIONS_KEY = 'resumecraft_applications_v1';
 const ACTIVE_RESUME_KEY = 'resumecraft_active_id_v1';
 
+function normalizeResume(raw: Resume): Resume {
+  const order = Array.isArray(raw.sectionOrder) ? [...raw.sectionOrder] : [];
+  if (!order.includes('customSections')) {
+    order.push('customSections');
+  }
+  return {
+    ...raw,
+    internships: Array.isArray(raw.internships) ? raw.internships : [],
+    awards: Array.isArray(raw.awards) ? raw.awards : [],
+    publications: Array.isArray(raw.publications) ? raw.publications : [],
+    volunteer: Array.isArray(raw.volunteer) ? raw.volunteer : [],
+    references: Array.isArray(raw.references) ? raw.references : [],
+    customSections: Array.isArray(raw.customSections) ? raw.customSections : [],
+    sectionOrder: order,
+    sectionVisibility: {
+      ...raw.sectionVisibility,
+      customSections: raw.sectionVisibility?.customSections ?? true,
+    },
+  };
+}
+
 export function getStoredResumes(): Resume[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
       // Initialize with sample resumes on first visit
       localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_RESUMES));
-      return SAMPLE_RESUMES;
+      return SAMPLE_RESUMES.map(normalizeResume);
     }
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed;
+      return parsed.map(normalizeResume);
     }
-    return SAMPLE_RESUMES;
+    return SAMPLE_RESUMES.map(normalizeResume);
   } catch (err) {
     console.error('Failed to load resumes from localStorage:', err);
-    return SAMPLE_RESUMES;
+    return SAMPLE_RESUMES.map(normalizeResume);
   }
 }
 

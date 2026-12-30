@@ -1,5 +1,6 @@
 import React from 'react';
 import { Resume } from '../types/resume';
+import { ExtraSectionsBlock } from './ExtraSectionsBlock';
 
 interface TemplateProps {
   resume: Resume;
@@ -10,7 +11,7 @@ export const TwoColumnTemplate: React.FC<TemplateProps> = ({ resume }) => {
   const primary = design.primaryColor || '#1E40AF';
 
   return (
-    <div className="w-full text-slate-800 leading-normal font-sans">
+    <div className="w-full text-slate-800 leading-normal">
       <div className="flex flex-col md:flex-row gap-6">
         {/* Left Sidebar (35%) */}
         <aside className="w-full md:w-[35%] bg-slate-50/80 p-4 rounded-sm border-r border-slate-200/80 flex flex-col gap-5">
@@ -212,6 +213,13 @@ export const TwoColumnTemplate: React.FC<TemplateProps> = ({ resume }) => {
               </ul>
             </section>
           )}
+
+          <ExtraSectionsBlock
+            resume={resume}
+            primary={primary}
+            headingClassName="text-xs font-bold uppercase tracking-wider mb-2 pb-1 border-b border-slate-200"
+            skip={['awards']}
+          />
         </main>
       </div>
     </div>

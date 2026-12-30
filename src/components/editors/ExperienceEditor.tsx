@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { ExperienceItem } from '../../types/resume';
-import { Plus, Trash2, ChevronUp, ChevronDown, Sparkles, Briefcase, Calendar, MapPin, Check, Loader2 } from 'lucide-react';
+import { Plus, Trash2, ChevronUp, ChevronDown, Sparkles, Briefcase, Check, Loader2 } from 'lucide-react';
 import { improveBulletPoint } from '../../services/aiService';
 
 interface Props {
   items: ExperienceItem[];
   onChange: (items: ExperienceItem[]) => void;
 }
+
+const inputCls =
+  'w-full px-2.5 py-1.5 text-xs bg-[#09090B] border border-[#26262C] rounded-lg text-[#F4F4F5] placeholder-[#71717A] focus:outline-none focus:border-[#DC2626] focus:ring-1 focus:ring-[#DC2626]/30 transition-colors';
 
 export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
   const [activeAiBullet, setActiveAiBullet] = useState<{ expId: string; bulletIdx: number } | null>(null);
@@ -30,9 +33,7 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
   };
 
   const updateExperience = (id: string, field: keyof ExperienceItem, value: any) => {
-    onChange(
-      items.map((item) => (item.id === id ? { ...item, [field]: value } : item))
-    );
+    onChange(items.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
   };
 
   const deleteExperience = (id: string) => {
@@ -49,15 +50,9 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
     onChange(newItems);
   };
 
-  // Bullet manipulation
   const addBullet = (expId: string) => {
     onChange(
-      items.map((item) => {
-        if (item.id === expId) {
-          return { ...item, bullets: [...item.bullets, ''] };
-        }
-        return item;
-      })
+      items.map((item) => (item.id === expId ? { ...item, bullets: [...item.bullets, ''] } : item))
     );
   };
 
@@ -103,8 +98,6 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
       if (res && res.improvedBullets) {
         setAiSuggestions(res.improvedBullets);
       }
-    } catch (err) {
-      console.error(err);
     } finally {
       setLoadingAi(false);
     }
@@ -118,15 +111,15 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#26262C]">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Work Experience</h3>
-          <p className="text-xs text-slate-500">Highlight career milestones with strong action verbs and quantified metrics.</p>
+          <h3 className="text-sm font-bold text-[#F4F4F5]">Work Experience</h3>
+          <p className="text-xs text-[#A1A1AA]">Highlight career milestones with strong action verbs and measurable results.</p>
         </div>
         <button
           type="button"
           onClick={addExperience}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#EF4444] rounded-lg transition-colors cursor-pointer whitespace-nowrap"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Role
@@ -134,14 +127,14 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
       </div>
 
       {items.length === 0 && (
-        <div className="p-8 text-center border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-          <Briefcase className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-          <p className="text-xs font-semibold text-slate-700">No work experience entries added yet</p>
-          <p className="text-[11px] text-slate-500 mt-0.5 mb-3">Add full-time, part-time, or contract positions.</p>
+        <div className="p-8 text-center border border-dashed border-[#26262C] rounded-xl bg-[#111114]">
+          <Briefcase className="w-8 h-8 text-[#71717A] mx-auto mb-2" />
+          <p className="text-xs font-semibold text-[#F4F4F5]">No work experience added yet</p>
+          <p className="text-[11px] text-[#71717A] mt-0.5 mb-3">Add full-time, part-time, or contract positions.</p>
           <button
             type="button"
             onClick={addExperience}
-            className="px-3 py-1.5 text-xs font-semibold text-blue-600 bg-white border border-blue-200 rounded-lg hover:bg-blue-50 cursor-pointer"
+            className="px-3 py-1.5 text-xs font-semibold text-[#F87171] bg-[#DC2626]/10 border border-[#DC2626]/30 rounded-lg hover:bg-[#DC2626]/20 cursor-pointer"
           >
             + Add First Position
           </button>
@@ -150,14 +143,10 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
 
       <div className="space-y-4">
         {items.map((exp, index) => (
-          <div
-            key={exp.id}
-            className="p-4 bg-white border border-slate-200 rounded-xl shadow-xs space-y-3 relative group"
-          >
-            {/* Header / Reorder */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[11px]">
+          <div key={exp.id} className="p-4 bg-[#111114] border border-[#26262C] rounded-xl space-y-3">
+            <div className="flex items-center justify-between border-b border-[#26262C] pb-2">
+              <span className="text-xs font-bold text-[#F4F4F5] flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-[#DC2626]/15 text-[#F87171] flex items-center justify-center text-[11px] tabular-nums">
                   {index + 1}
                 </span>
                 {exp.role || 'New Position'} {exp.company ? `@ ${exp.company}` : ''}
@@ -168,7 +157,7 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
                   type="button"
                   disabled={index === 0}
                   onClick={() => moveExperience(index, 'up')}
-                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-[#71717A] hover:text-[#F4F4F5] disabled:opacity-25 cursor-pointer"
                   title="Move Up"
                 >
                   <ChevronUp className="w-4 h-4" />
@@ -177,7 +166,7 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
                   type="button"
                   disabled={index === items.length - 1}
                   onClick={() => moveExperience(index, 'down')}
-                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 cursor-pointer"
+                  className="p-1 text-[#71717A] hover:text-[#F4F4F5] disabled:opacity-25 cursor-pointer"
                   title="Move Down"
                 >
                   <ChevronDown className="w-4 h-4" />
@@ -185,7 +174,7 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
                 <button
                   type="button"
                   onClick={() => deleteExperience(exp.id)}
-                  className="p-1 text-slate-400 hover:text-red-600 cursor-pointer ml-1"
+                  className="p-1 text-[#71717A] hover:text-[#EF4444] cursor-pointer ml-1"
                   title="Delete Position"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -193,36 +182,35 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
               </div>
             </div>
 
-            {/* Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Job Title *</label>
+                <label className="text-[11px] font-semibold text-[#A1A1AA] block mb-1">Job Title *</label>
                 <input
                   type="text"
                   value={exp.role}
                   onChange={(e) => updateExperience(exp.id, 'role', e.target.value)}
                   placeholder="e.g. Senior Software Engineer"
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                  className={inputCls}
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Company / Organization *</label>
+                <label className="text-[11px] font-semibold text-[#A1A1AA] block mb-1">Company / Organization *</label>
                 <input
                   type="text"
                   value={exp.company}
                   onChange={(e) => updateExperience(exp.id, 'company', e.target.value)}
                   placeholder="e.g. Stripe, Google, Acme Corp"
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                  className={inputCls}
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Employment Type</label>
+                <label className="text-[11px] font-semibold text-[#A1A1AA] block mb-1">Employment Type</label>
                 <select
                   value={exp.employmentType}
                   onChange={(e) => updateExperience(exp.id, 'employmentType', e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 bg-white"
+                  className={inputCls}
                 >
                   <option value="Full-time">Full-time</option>
                   <option value="Part-time">Part-time</option>
@@ -233,38 +221,38 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Location</label>
+                <label className="text-[11px] font-semibold text-[#A1A1AA] block mb-1">Location</label>
                 <input
                   type="text"
                   value={exp.location}
                   onChange={(e) => updateExperience(exp.id, 'location', e.target.value)}
                   placeholder="e.g. San Francisco, CA / Remote"
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                  className={inputCls}
                 />
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-700 block mb-1">Start Date</label>
+                <label className="text-[11px] font-semibold text-[#A1A1AA] block mb-1">Start Date</label>
                 <input
                   type="text"
                   value={exp.startDate}
                   onChange={(e) => updateExperience(exp.id, 'startDate', e.target.value)}
-                  placeholder="e.g. 2022-03 or Mar 2022"
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                  placeholder="e.g. Mar 2022"
+                  className={inputCls}
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-[11px] font-semibold text-slate-700">End Date</label>
-                  <label className="flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                  <label className="text-[11px] font-semibold text-[#A1A1AA]">End Date</label>
+                  <label className="flex items-center gap-1.5 text-[11px] text-[#A1A1AA] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={exp.current}
                       onChange={(e) => updateExperience(exp.id, 'current', e.target.checked)}
-                      className="rounded text-blue-600 focus:ring-0"
+                      className="rounded accent-[#DC2626]"
                     />
-                    Current Role
+                    Current
                   </label>
                 </div>
                 <input
@@ -272,22 +260,21 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
                   disabled={exp.current}
                   value={exp.current ? 'Present' : exp.endDate}
                   onChange={(e) => updateExperience(exp.id, 'endDate', e.target.value)}
-                  placeholder="e.g. 2024-05 or Present"
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 disabled:bg-slate-100 disabled:text-slate-400"
+                  placeholder="e.g. Present"
+                  className={`${inputCls} disabled:opacity-45`}
                 />
               </div>
             </div>
 
-            {/* Bullet Points */}
             <div className="pt-2">
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-semibold text-slate-800">
-                  Responsibilities & Achievements (STAR Method)
+                <label className="text-xs font-semibold text-[#F4F4F5]">
+                  Responsibilities &amp; Achievements (STAR Method)
                 </label>
                 <button
                   type="button"
                   onClick={() => addBullet(exp.id)}
-                  className="text-xs font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-[#F87171] hover:text-[#EF4444] flex items-center gap-1 cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> Add Bullet
                 </button>
@@ -295,22 +282,22 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
 
               <div className="space-y-2">
                 {exp.bullets.map((bullet, bIdx) => (
-                  <div key={bIdx} className="space-y-1">
+                  <div key={bIdx} className="space-y-1.5">
                     <div className="flex items-start gap-1.5">
-                      <span className="text-slate-400 mt-2 text-xs">•</span>
+                      <span className="text-[#EF4444] mt-2 text-xs">•</span>
                       <textarea
                         rows={2}
                         value={bullet}
                         onChange={(e) => updateBullet(exp.id, bIdx, e.target.value)}
-                        placeholder="e.g. Spearheaded redesign of customer portal in React, increasing user conversion by 28%..."
-                        className="flex-1 p-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 text-slate-800"
+                        placeholder="e.g. Spearheaded redesign of customer portal in React, increasing conversion by 28%..."
+                        className="flex-1 p-2 text-xs bg-[#09090B] border border-[#26262C] rounded-lg focus:outline-none focus:border-[#DC2626] text-[#F4F4F5] placeholder-[#71717A]"
                       />
                       <div className="flex flex-col gap-1 pt-0.5">
                         <button
                           type="button"
                           onClick={() => handleAiPolishBullet(exp, bIdx)}
-                          title="Improve with AI (Action Verbs & Impact)"
-                          className="p-1.5 text-blue-600 hover:bg-blue-50 border border-blue-200 rounded-md transition-colors cursor-pointer"
+                          title="Improve with AI"
+                          className="p-1.5 text-[#F87171] bg-[#DC2626]/10 hover:bg-[#DC2626]/20 border border-[#DC2626]/30 rounded-md transition-colors cursor-pointer"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                         </button>
@@ -318,20 +305,19 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
                           type="button"
                           onClick={() => deleteBullet(exp.id, bIdx)}
                           title="Remove bullet"
-                          className="p-1.5 text-slate-400 hover:text-red-500 rounded-md cursor-pointer"
+                          className="p-1.5 text-[#71717A] hover:text-[#EF4444] rounded-md cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
 
-                    {/* AI Suggestions dropdown when active */}
                     {activeAiBullet?.expId === exp.id && activeAiBullet?.bulletIdx === bIdx && (
-                      <div className="ml-5 p-3 bg-blue-50/70 border border-blue-200 rounded-lg text-xs space-y-2 animate-fadeIn">
-                        <div className="flex items-center justify-between text-blue-900 font-semibold text-[11px]">
+                      <div className="ml-4 p-3 bg-[#09090B] border border-[#DC2626]/40 rounded-lg text-xs space-y-2">
+                        <div className="flex items-center justify-between text-[#F87171] font-semibold text-[11px]">
                           <span className="flex items-center gap-1">
-                            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                            AI Suggested STAR Improvements:
+                            <Sparkles className="w-3.5 h-3.5" />
+                            Suggested STAR Improvements
                           </span>
                           <button
                             type="button"
@@ -339,34 +325,34 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
                               setActiveAiBullet(null);
                               setAiSuggestions(null);
                             }}
-                            className="text-slate-500 hover:text-slate-800"
+                            className="text-[#71717A] hover:text-[#F4F4F5] cursor-pointer"
                           >
                             Close
                           </button>
                         </div>
 
                         {loadingAi ? (
-                          <div className="flex items-center gap-2 text-blue-700 py-2">
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            <span>Optimizing bullet with action verbs and metrics...</span>
+                          <div className="flex items-center gap-2 text-[#A1A1AA] py-2">
+                            <Loader2 className="w-4 h-4 animate-spin text-[#EF4444]" />
+                            <span>Optimizing bullet with stronger verbs and structure...</span>
                           </div>
                         ) : aiSuggestions ? (
                           <div className="space-y-1.5">
                             {aiSuggestions.map((sug, sIdx) => (
                               <div
                                 key={sIdx}
-                                className="p-2 bg-white rounded border border-blue-100 flex items-start justify-between gap-2 hover:border-blue-300 transition-colors"
+                                className="p-2.5 bg-[#16161A] rounded-lg border border-[#26262C] flex items-start justify-between gap-2"
                               >
                                 <div>
-                                  <span className="text-[10px] font-bold text-blue-600 block uppercase">
+                                  <span className="text-[10px] font-bold text-[#F87171] block uppercase">
                                     {sug.style}
                                   </span>
-                                  <p className="text-slate-800 text-xs mt-0.5">{sug.text}</p>
+                                  <p className="text-[#E4E4E7] text-xs mt-0.5">{sug.text}</p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => applyAiBullet(exp.id, bIdx, sug.text)}
-                                  className="px-2 py-1 text-[11px] font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1"
+                                  className="px-2 py-1 text-[11px] font-semibold text-white bg-[#DC2626] hover:bg-[#EF4444] rounded cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1"
                                 >
                                   <Check className="w-3 h-3" /> Use
                                 </button>
@@ -381,17 +367,16 @@ export const ExperienceEditor: React.FC<Props> = ({ items, onChange }) => {
               </div>
             </div>
 
-            {/* Key Outcome / Achievement */}
             <div>
-              <label className="text-[11px] font-semibold text-slate-700 block mb-1">
+              <label className="text-[11px] font-semibold text-[#A1A1AA] block mb-1">
                 Key Outcome / Notable Recognition (Optional)
               </label>
               <input
                 type="text"
                 value={exp.achievements || ''}
                 onChange={(e) => updateExperience(exp.id, 'achievements', e.target.value)}
-                placeholder="e.g. Awarded Innovator of the Year for zero-downtime database migration"
-                className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-blue-500"
+                placeholder="e.g. Awarded Innovator of the Year for zero-downtime migration"
+                className={inputCls}
               />
             </div>
           </div>

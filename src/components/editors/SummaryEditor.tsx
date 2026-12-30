@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, HelpCircle, CheckCircle } from 'lucide-react';
+import { Sparkles, CheckCircle } from 'lucide-react';
 
 interface Props {
   summary: string;
@@ -12,53 +12,53 @@ export const SummaryEditor: React.FC<Props> = ({ summary, onChange, onOpenAIModa
   const isOptimal = words >= 30 && words <= 95;
 
   return (
-    <div className="space-y-3.5">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#26262C]">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Professional Summary</h3>
-          <p className="text-xs text-slate-500">
-            A high-impact 3–4 sentence elevator pitch summarizing your career value.
+          <h3 className="text-sm font-bold text-[#F4F4F5]">Professional Summary</h3>
+          <p className="text-xs text-[#A1A1AA]">
+            A sharp 3–4 sentence pitch highlighting your core value and outcomes.
           </p>
         </div>
         {onOpenAIModal && (
           <button
             type="button"
             onClick={onOpenAIModal}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#F87171] bg-[#DC2626]/10 hover:bg-[#DC2626]/20 rounded-lg border border-[#DC2626]/30 transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            AI Generator
+            <Sparkles className="w-3.5 h-3.5" />
+            AI Writer
           </button>
         )}
       </div>
 
-      <div className="relative">
+      <div>
         <textarea
-          rows={5}
+          rows={6}
           value={summary}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="e.g. Versatile Senior Full-Stack Engineer with 7+ years of expertise in distributed cloud architectures, real-time web applications, and resilient microservices. Proven success leading engineering squads to improve system throughput by 42%..."
-          className="w-full p-3 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white leading-relaxed text-slate-800"
+          placeholder="e.g. Versatile Senior Full-Stack Engineer with 7+ years of expertise in distributed cloud architectures, real-time web applications, and resilient microservices..."
+          className="w-full p-3 text-xs bg-[#09090B] border border-[#26262C] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#DC2626]/30 focus:border-[#DC2626] leading-relaxed text-[#F4F4F5] placeholder-[#71717A]"
         />
-        
-        <div className="flex items-center justify-between mt-1 text-[11px] text-slate-500">
+
+        <div className="flex items-center justify-between mt-1.5 text-[11px] text-[#71717A] tabular-nums">
           <div className="flex items-center gap-1.5">
-            <span className={`font-medium ${isOptimal ? 'text-green-600 flex items-center gap-1' : 'text-slate-500'}`}>
-              {isOptimal && <CheckCircle className="w-3 h-3 text-green-600" />}
+            <span className={`font-medium ${isOptimal ? 'text-[#4ADE80] flex items-center gap-1' : 'text-[#A1A1AA]'}`}>
+              {isOptimal && <CheckCircle className="w-3 h-3" />}
               {words} words
             </span>
-            <span className="text-slate-400">({isOptimal ? 'Optimal ATS length' : 'Aim for 35–90 words'})</span>
+            <span>({isOptimal ? 'Optimal ATS length' : 'Aim for 35–90 words'})</span>
           </div>
-          <span className="text-slate-400">{summary.length} characters</span>
+          <span>{summary.length} characters</span>
         </div>
       </div>
 
-      <div className="bg-slate-50 p-3 rounded-lg border border-slate-200/80 text-xs text-slate-600">
-        <span className="font-semibold text-slate-800 block mb-1">💡 Professional Summary Writing Guide:</span>
-        <ul className="space-y-1 list-disc list-inside text-slate-600">
-          <li><strong>Sentence 1:</strong> Title + years of experience + top domain specializations.</li>
-          <li><strong>Sentence 2:</strong> Core technical competencies and methodology strengths.</li>
-          <li><strong>Sentence 3:</strong> Quantified major career accomplishment or business impact.</li>
+      <div className="bg-[#16161A] p-3.5 rounded-xl border border-[#26262C] text-xs text-[#A1A1AA] space-y-1.5">
+        <span className="font-semibold text-[#F4F4F5] block">Summary Structure</span>
+        <ul className="space-y-1 list-disc list-inside text-[#A1A1AA]">
+          <li><strong className="text-[#E4E4E7]">Sentence 1:</strong> Title, years of experience, and domain focus.</li>
+          <li><strong className="text-[#E4E4E7]">Sentence 2:</strong> Core technical competencies and execution strengths.</li>
+          <li><strong className="text-[#E4E4E7]">Sentence 3:</strong> Quantified major accomplishment or business impact.</li>
         </ul>
       </div>
     </div>

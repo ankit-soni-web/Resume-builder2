@@ -8,6 +8,10 @@ import { TechnicalTemplate } from './TechnicalTemplate';
 import { DataScienceTemplate } from './DataScienceTemplate';
 import { CreativeTemplate } from './CreativeTemplate';
 import { TwoColumnTemplate } from './TwoColumnTemplate';
+import { ObsidianTemplate } from './ObsidianTemplate';
+import { EditorialTemplate } from './EditorialTemplate';
+import { TimelineTemplate } from './TimelineTemplate';
+import { CompactTemplate } from './CompactTemplate';
 
 interface ResumeRendererProps {
   resume: Resume;
@@ -15,35 +19,50 @@ interface ResumeRendererProps {
   isPrintPreview?: boolean;
 }
 
+function getFontStack(fontFamily: string): string {
+  switch (fontFamily) {
+    case 'Outfit':
+      return "'Outfit', 'Plus Jakarta Sans', sans-serif";
+    case 'DM Sans':
+      return "'DM Sans', 'Plus Jakarta Sans', sans-serif";
+    case 'Manrope':
+      return "'Manrope', 'Plus Jakarta Sans', sans-serif";
+    case 'Inter':
+      return "'Inter', system-ui, sans-serif";
+    case 'Oswald':
+      return "'Oswald', 'Plus Jakarta Sans', sans-serif";
+    case 'Cormorant Garamond':
+      return "'Cormorant Garamond', Georgia, serif";
+    case 'Playfair Display':
+      return "'Playfair Display', Georgia, serif";
+    case 'Lora':
+      return "'Lora', Georgia, serif";
+    case 'Merriweather':
+      return "'Merriweather', Georgia, serif";
+    case 'Source Serif 4':
+      return "'Source Serif 4', Georgia, serif";
+    case 'Georgia':
+      return 'Georgia, serif';
+    case 'JetBrains Mono':
+      return "'JetBrains Mono', ui-monospace, monospace";
+    case 'IBM Plex Mono':
+      return "'IBM Plex Mono', ui-monospace, monospace";
+    case 'Plus Jakarta Sans':
+    default:
+      return "'Plus Jakarta Sans', system-ui, sans-serif";
+  }
+}
+
 export const ResumeRenderer: React.FC<ResumeRendererProps> = ({
   resume,
   scale = 1,
-  isPrintPreview = false,
 }) => {
   const { design } = resume;
 
-  // Font family class
-  const fontClass = React.useMemo(() => {
-    switch (design.fontFamily) {
-      case 'Inter':
-        return 'font-sans';
-      case 'Merriweather':
-        return 'font-serif';
-      case 'JetBrains Mono':
-        return 'font-mono';
-      case 'Playfair Display':
-        return 'font-serif';
-      case 'Plus Jakarta Sans':
-      default:
-        return 'font-sans';
-    }
-  }, [design.fontFamily]);
-
-  // Margins styling
   const paddingClass = React.useMemo(() => {
     switch (design.margins) {
       case 'compact':
-        return 'p-6 sm:p-8';
+        return 'p-6 sm:p-7';
       case 'spacious':
         return 'p-10 sm:p-14';
       case 'normal':
@@ -52,22 +71,30 @@ export const ResumeRenderer: React.FC<ResumeRendererProps> = ({
     }
   }, [design.margins]);
 
-  // Font scale root style
-  const fontSizeClass = React.useMemo(() => {
+  const fontSizeStyle = React.useMemo(() => {
     switch (design.fontSize) {
       case 'compact':
-        return 'text-[0.92rem]';
+        return '0.92';
       case 'large':
-        return 'text-[1.08rem]';
+        return '1.08';
       case 'normal':
       default:
-        return 'text-[1rem]';
+        return '1';
     }
   }, [design.fontSize]);
 
-  // Dimension constraints for A4 vs Letter
-  // A4 ratio: 210 / 297 = 0.707 (e.g. 794px width x 1123px min-height)
-  // US Letter ratio: 8.5 / 11 = 0.772 (e.g. 816px width x 1056px min-height)
+  const lineHeightStyle = React.useMemo(() => {
+    switch (design.lineHeight) {
+      case 'tight':
+        return '1.35';
+      case 'relaxed':
+        return '1.7';
+      case 'normal':
+      default:
+        return '1.5';
+    }
+  }, [design.lineHeight]);
+
   const isA4 = design.paperSize === 'a4';
   const paperDimensions = isA4
     ? 'w-[794px] min-h-[1123px]'
@@ -75,6 +102,14 @@ export const ResumeRenderer: React.FC<ResumeRendererProps> = ({
 
   const renderTemplateContent = () => {
     switch (design.templateId) {
+      case 'obsidian':
+        return <ObsidianTemplate resume={resume} />;
+      case 'editorial':
+        return <EditorialTemplate resume={resume} />;
+      case 'timeline':
+        return <TimelineTemplate resume={resume} />;
+      case 'compact':
+        return <CompactTemplate resume={resume} />;
       case 'modern':
         return <ModernMinimal resume={resume} />;
       case 'executive':
@@ -105,20 +140,22 @@ export const ResumeRenderer: React.FC<ResumeRendererProps> = ({
     >
       <div
         id="resume-document-root"
-        className={`resume-page bg-white text-slate-800 shadow-xl border border-slate-200/80 rounded-xs relative ${paperDimensions} ${paddingClass} ${fontClass} ${fontSizeClass} transition-shadow duration-200`}
+        className={`resume-page bg-white text-slate-800 shadow-2xl border border-zinc-800/40 rounded-xs relative ${paperDimensions} ${paddingClass}`}
         style={{
           boxSizing: 'border-box',
           backgroundColor: '#FFFFFF',
+          fontFamily: getFontStack(design.fontFamily),
+          lineHeight: lineHeightStyle,
+          zoom: fontSizeStyle as any,
           pageBreakAfter: 'always',
           breakAfter: 'page',
         }}
       >
         {renderTemplateContent()}
 
-        {/* Page footer / numbering */}
         {design.showPageNumbers && (
           <div className="absolute bottom-3 right-6 text-[10px] text-slate-400 font-mono no-print">
-            Page 1 • {resume.title || 'Resume'}
+            Page 1 · {resume.title || 'Resume'}
           </div>
         )}
       </div>

@@ -392,6 +392,183 @@ Return ONLY valid JSON:
   });
 });
 
+// Live Resume Coach Agent endpoint
+app.post('/api/ai/coach', async (req: Request, res: Response) => {
+  const { resume, question, history } = req.body || {};
+
+  if (!resume || typeof resume !== 'object') {
+    return res.status(400).json({ error: 'Resume object is required' });
+  }
+
+  const p = resume.personalInfo || {};
+  const expSummary = Array.isArray(resume.experience)
+    ? resume.experience
+        .map(
+          (e: any) =>
+            `- ${e.role || 'Role'} @ ${e.company || 'Company'} (${e.startDate || '?'} - ${
+              e.current ? 'Present' : e.endDate || '?'
+            }): ${(e.bullets || []).filter(Boolean).join(' | ')}`
+        )
+        .join('\n')
+    : 'None';
+  const projSummary = Array.isArray(resume.projects)
+    ? resume.projects
+        .map((pr: any) => `- ${pr.title || 'Project'} (${(pr.technologies || []).join(', ')}): ${pr.description || ''}`)
+        .join('\n')
+    : 'None';
+  const skillList = Array.isArray(resume.skills)
+    ? resume.skills.map((s: any) => `${s.name} (${s.category || 'technical'})`).join(', ')
+    : 'None';
+  const extraCounts = {
+    education: (resume.education || []).length,
+    certifications: (resume.certifications || []).length,
+    internships: (resume.internships || []).length,
+    awards: (resume.awards || []).length,
+    publications: (resume.publications || []).length,
+    volunteer: (resume.volunteer || []).length,
+    references: (resume.references || []).length,
+    customSections: (resume.customSections || []).map((c: any) => c.title).filter(Boolean),
+  };
+
+  const recentHistory = Array.isArray(history)
+    ? history
+        .slice(-6)
+        .map((m: any) => `${m.role === 'user' ? 'User' : 'Coach'}: ${String(m.content || '').slice(0, 400)}`)
+        .join('\n')
+    : '';
+
+  if (ai) {
+    try {
+      const prompt = `You are ResumeCraft Coach, a direct, practical career advisor embedded inside a live resume editor.
+Review the candidate's current resume draft and answer their question concisely with high-signal, actionable suggestions.
+
+Candidate Snapshot:
+- Name: ${p.fullName || 'Missing'}
+- Target Title: ${p.jobTitle || resume.targetRole || 'Missing'}
+- Contact complete: email=${Boolean(p.email)}, phone=${Boolean(p.phone)}, location=${Boolean(p.location)}, linkedin=${Boolean(p.linkedin)}, github=${Boolean(p.github)}
+- Template: ${resume.design?.templateId || 'obsidian'}, Font: ${resume.design?.fontFamily || 'Plus Jakarta Sans'}
+- Summary (${(resume.summary || '').trim().split(/\s+/).filter(Boolean).length} words): ${resume.summary || 'EMPTY'}
+- Experience:\n${expSummary || 'None'}
+- Projects:\n${projSummary || 'None'}
+- Skills: ${skillList || 'None'}
+- Other sections count: ${JSON.stringify(extraCounts)}
+
+Recent conversation:
+${recentHistory || 'None'}
+
+User Question: "${question || 'Audit my resume and suggest the top improvements I should make right now.'}"
+
+Rules:
+- Be concise, honest, and specific to THIS resume.
+- NEVER fabricate employers, degrees, certifications, or fake metrics/numbers (use "[X%]" or ask the user for real numbers if needed).
+- Return 2 to 4 concrete suggestions.
+- Allowed section keys: "personalInfo", "summary", "experience", "education", "skills", "projects", "certifications", "additional", "design".
+- Allowed actionType values: "jump" (navigate user to section), "apply_summary" (payload is a single string draft summary based strictly on their info), or "add_skills" (payload is an array of 3-5 relevant skill names missing from their resume).
+- Return ONLY valid JSON:
+{
+  "reply": "2-4 sentence direct coaching response.",
+  "suggestions": [
+    {
+      "id": "s1",
+      "priority": "high",
+      "section": "experience",
+      "title": "Short 4-7 word title",
+      "explanation": "1-2 sentences explaining why and how to fix it.",
+      "actionLabel": "Edit Experience",
+      "actionType": "jump"
+    }
+  ]
+}`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          temperature: 0.5,
+        },
+      });
+
+      const parsed = JSON.parse(response.text || '{}');
+      return res.json({
+        success: true,
+        provider: 'gemini',
+        reply: parsed.reply || 'Here are the highest-impact improvements to strengthen this draft.',
+        suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions.slice(0, 4) : [],
+      });
+    } catch (err) {
+      console.error('Gemini coach error:', err);
+    }
+  }
+
+  // Honest deterministic fallback
+  const fallbackSuggestions: any[] = [];
+  if (!resume.summary || resume.summary.trim().split(/\s+/).filter(Boolean).length < 25) {
+    fallbackSuggestions.push({
+      id: 'fb-summary',
+      priority: 'high',
+      section: 'summary',
+      title: 'Strengthen your professional summary',
+      explanation: 'Aim for 35–80 words covering your target role, strongest skills, and one concrete area of impact.',
+      actionLabel: 'Open Summary',
+      actionType: 'jump',
+    });
+  }
+  const allBullets = (resume.experience || []).flatMap((e: any) => e.bullets || []).filter(Boolean);
+  const metricBullets = allBullets.filter((b: string) => /\d+[%$kKmM+]?/.test(b));
+  if (allBullets.length > 0 && metricBullets.length < Math.min(2, allBullets.length)) {
+    fallbackSuggestions.push({
+      id: 'fb-metrics',
+      priority: 'high',
+      section: 'experience',
+      title: 'Add real metrics to experience bullets',
+      explanation: 'Replace vague responsibilities with measurable outcomes such as time saved, volume handled, or team scale.',
+      actionLabel: 'Edit Experience',
+      actionType: 'jump',
+    });
+  }
+  if ((resume.skills || []).length < 6) {
+    fallbackSuggestions.push({
+      id: 'fb-skills',
+      priority: 'medium',
+      section: 'skills',
+      title: 'Expand your ATS skills coverage',
+      explanation: 'Listing 8–12 categorized technical skills and tools improves keyword alignment with job postings.',
+      actionLabel: 'Open Skills',
+      actionType: 'jump',
+    });
+  }
+  if ((resume.projects || []).length === 0) {
+    fallbackSuggestions.push({
+      id: 'fb-projects',
+      priority: 'tip',
+      section: 'projects',
+      title: 'Add a standout project or case study',
+      explanation: 'Projects with a stack list and outcome give recruiters concrete proof of hands-on ability.',
+      actionLabel: 'Add Project',
+      actionType: 'jump',
+    });
+  }
+  if (fallbackSuggestions.length === 0) {
+    fallbackSuggestions.push({
+      id: 'fb-custom',
+      priority: 'tip',
+      section: 'additional',
+      title: 'Add supporting proof in custom sections',
+      explanation: 'Consider adding awards, publications, mentoring, or a short explanation of signature work.',
+      actionLabel: 'Open Additional',
+      actionType: 'jump',
+    });
+  }
+
+  res.json({
+    success: true,
+    provider: 'local-engine',
+    reply: `I reviewed your resume for ${p.jobTitle || resume.targetRole || 'your target role'}. Focus first on the ${fallbackSuggestions[0].priority}-priority item below to sharpen clarity and recruiter impact.`,
+    suggestions: fallbackSuggestions.slice(0, 4),
+  });
+});
+
 // Setup Vite or static serving
 async function setupServer() {
   if (!isProduction) {

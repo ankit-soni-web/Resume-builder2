@@ -1,5 +1,6 @@
 import React from 'react';
 import { Resume } from '../types/resume';
+import { ExtraSectionsBlock } from './ExtraSectionsBlock';
 
 interface TemplateProps {
   resume: Resume;
@@ -10,10 +11,10 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ resume }) => {
   const primary = design.primaryColor || '#0F172A';
 
   return (
-    <div className="w-full text-slate-800 leading-normal font-serif">
+    <div className="w-full text-slate-800 leading-normal">
       {/* Executive Header Banner */}
       <header className="p-6 mb-6 text-white rounded-sm" style={{ backgroundColor: primary }}>
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 font-sans">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-wide uppercase">
               {personalInfo.fullName || 'Candidate Name'}
@@ -152,6 +153,13 @@ export const ExecutiveTemplate: React.FC<TemplateProps> = ({ resume }) => {
           </div>
         </section>
       )}
+
+      <ExtraSectionsBlock
+        resume={resume}
+        primary={primary}
+        headingClassName="text-xs font-bold uppercase tracking-widest pb-1 mb-2.5 border-b-2"
+        skip={['publications']}
+      />
     </div>
   );
 };

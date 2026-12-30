@@ -1,5 +1,6 @@
 import React from 'react';
 import { Resume } from '../types/resume';
+import { ExtraSectionsBlock } from './ExtraSectionsBlock';
 
 interface TemplateProps {
   resume: Resume;
@@ -10,7 +11,7 @@ export const ModernMinimal: React.FC<TemplateProps> = ({ resume }) => {
   const primary = design.primaryColor || '#3B82F6';
 
   return (
-    <div className="w-full text-slate-700 leading-relaxed font-sans">
+    <div className="w-full text-slate-700 leading-relaxed">
       {/* Header */}
       <header className="mb-6 pb-4 border-b border-slate-200">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
@@ -181,6 +182,12 @@ export const ModernMinimal: React.FC<TemplateProps> = ({ resume }) => {
           </div>
         </section>
       )}
+
+      <ExtraSectionsBlock
+        resume={resume}
+        primary={primary}
+        headingClassName="text-xs font-bold uppercase tracking-wider text-slate-900 pb-1 mb-2.5 border-b border-slate-200"
+      />
     </div>
   );
 };

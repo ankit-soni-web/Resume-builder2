@@ -1,4 +1,5 @@
-export type TemplateId = 
+export type TemplateId =
+  | 'obsidian'
   | 'classic'
   | 'modern'
   | 'executive'
@@ -6,14 +7,25 @@ export type TemplateId =
   | 'technical'
   | 'datascience'
   | 'creative'
-  | 'twocolumn';
+  | 'twocolumn'
+  | 'editorial'
+  | 'timeline'
+  | 'compact';
 
-export type FontFamily = 
-  | 'Inter'
+export type FontFamily =
   | 'Plus Jakarta Sans'
+  | 'Outfit'
+  | 'DM Sans'
+  | 'Manrope'
+  | 'Inter'
   | 'Merriweather'
-  | 'JetBrains Mono'
+  | 'Lora'
   | 'Playfair Display'
+  | 'Cormorant Garamond'
+  | 'Source Serif 4'
+  | 'Oswald'
+  | 'JetBrains Mono'
+  | 'IBM Plex Mono'
   | 'Georgia';
 
 export type FontSize = 'compact' | 'normal' | 'large';
@@ -141,9 +153,27 @@ export interface ReferenceItem {
   role: string;
   contact: string;
   type: 'Professional' | 'Academic' | 'Personal';
+  relationship?: string;
 }
 
-export type ResumeSectionKey = 
+export interface CustomSectionEntry {
+  id: string;
+  heading: string;
+  subheading?: string;
+  date?: string;
+  details: string;
+  bullets: string[];
+}
+
+export interface CustomSectionItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  entries: CustomSectionEntry[];
+}
+
+export type ResumeSectionKey =
   | 'personalInfo'
   | 'summary'
   | 'experience'
@@ -155,7 +185,8 @@ export type ResumeSectionKey =
   | 'awards'
   | 'publications'
   | 'volunteer'
-  | 'references';
+  | 'references'
+  | 'customSections';
 
 export interface Resume {
   id: string;
@@ -175,6 +206,7 @@ export interface Resume {
   publications: PublicationItem[];
   volunteer: VolunteerItem[];
   references: ReferenceItem[];
+  customSections?: CustomSectionItem[];
   sectionVisibility: Record<ResumeSectionKey, boolean>;
   sectionOrder: ResumeSectionKey[];
   design: DesignSettings;
@@ -226,4 +258,24 @@ export interface JobApplication {
   salaryExpectation?: string;
   notes?: string;
   jobUrl?: string;
+}
+
+export interface CoachSuggestion {
+  id: string;
+  priority: 'high' | 'medium' | 'tip';
+  section: string;
+  title: string;
+  explanation: string;
+  actionLabel?: string;
+  actionType?: 'jump' | 'apply_summary' | 'add_skills';
+  payload?: string | string[];
+}
+
+export interface CoachMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  suggestions?: CoachSuggestion[];
+  timestamp: string;
+  provider?: string;
 }

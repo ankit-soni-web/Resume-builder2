@@ -1,6 +1,17 @@
-import { TemplateInfo, TemplateId } from '../types/resume';
+import { TemplateInfo } from '../types/resume';
 
 export const TEMPLATES: TemplateInfo[] = [
+  {
+    id: 'obsidian',
+    name: 'Obsidian Crimson',
+    tagline: 'Signature black & crimson executive statement',
+    description: 'High-contrast editorial design pairing deep obsidian black framing with sharp crimson accents, crisp white print body, and commanding typography.',
+    category: 'Executive',
+    isAtsFriendly: true,
+    accentColor: '#DC2626',
+    layout: 'single-column',
+    bestFor: 'Founders, Product Leaders, Architects, Creative Technologists',
+  },
   {
     id: 'classic',
     name: 'Classic Professional',
@@ -8,7 +19,7 @@ export const TEMPLATES: TemplateInfo[] = [
     description: 'Clean single-column structure designed for rigorous corporate ATS systems. Traditional serif or sans-serif typography with clean divider rules.',
     category: 'ATS',
     isAtsFriendly: true,
-    accentColor: '#1E293B',
+    accentColor: '#18181B',
     layout: 'single-column',
     bestFor: 'Finance, Law, Healthcare, Corporate, Government roles',
   },
@@ -16,18 +27,18 @@ export const TEMPLATES: TemplateInfo[] = [
     id: 'modern',
     name: 'Modern Minimal',
     tagline: 'Clean aesthetic with breathable whitespace',
-    description: 'Contemporary minimalist layout featuring refined typography, subtle date badges, and high legibility across screens and print.',
+    description: 'Contemporary minimalist layout featuring refined typography, subtle date spacing, and high legibility across screens and print.',
     category: 'Modern',
     isAtsFriendly: true,
-    accentColor: '#3B82F6',
+    accentColor: '#B91C1C',
     layout: 'single-column',
     bestFor: 'Product, Consulting, Marketing, General Tech',
   },
   {
     id: 'executive',
     name: 'Corporate Executive',
-    tagline: 'Commanding leadership profile with executive presence',
-    description: 'Premium navy accent band, prominent executive career summary, and strategic accomplishment framing for senior management.',
+    tagline: 'Commanding leadership profile with banner header',
+    description: 'Authoritative dark accent band, prominent executive career summary, and strategic accomplishment framing for senior management.',
     category: 'Executive',
     isAtsFriendly: true,
     accentColor: '#0F172A',
@@ -74,7 +85,7 @@ export const TEMPLATES: TemplateInfo[] = [
     description: 'Designed for designers, content strategists, and creative technologists who want balanced visual polish while staying scannable.',
     category: 'Creative',
     isAtsFriendly: true,
-    accentColor: '#EC4899',
+    accentColor: '#E11D48',
     layout: 'single-column',
     bestFor: 'UI/UX Designers, Product Designers, Copywriters, Creative Directors',
   },
@@ -89,23 +100,73 @@ export const TEMPLATES: TemplateInfo[] = [
     layout: 'two-column',
     bestFor: 'Mid-Senior Professionals, Consultants, Project Managers',
   },
+  {
+    id: 'editorial',
+    name: 'Editorial Broadsheet',
+    tagline: 'Literary magazine layout with classic serif poise',
+    description: 'Inspired by print journals — centered headline lockup, hairline column rules, generous margins, and refined serif prose.',
+    category: 'Creative',
+    isAtsFriendly: true,
+    accentColor: '#7F1D1D',
+    layout: 'single-column',
+    bestFor: 'Publishing, Journalism, Strategy, Architecture, Brand Leads',
+  },
+  {
+    id: 'timeline',
+    name: 'Timeline Progression',
+    tagline: 'Visual vertical progression rail for career milestones',
+    description: 'Clean career trajectory view with structured date column on the left and aligned achievements flowing chronologically down the right.',
+    category: 'Modern',
+    isAtsFriendly: true,
+    accentColor: '#991B1B',
+    layout: 'single-column',
+    bestFor: 'Engineers, Program Managers, Consultants, Growth Leads',
+  },
+  {
+    id: 'compact',
+    name: 'Compact One-Page',
+    tagline: 'High-density layout maximizing every millimeter',
+    description: 'Engineered for experienced applicants and academics packing dense roles, publications, projects, and custom explanations onto a single crisp sheet.',
+    category: 'ATS',
+    isAtsFriendly: true,
+    accentColor: '#111827',
+    layout: 'single-column',
+    bestFor: 'Consulting, Engineering Leads, Investment Banking, Research',
+  },
 ];
 
 export const COLOR_PALETTES = [
+  { name: 'Crimson Red', value: '#DC2626' },
+  { name: 'Obsidian Black', value: '#09090B' },
+  { name: 'Blood Velvet', value: '#991B1B' },
+  { name: 'Scarlet Rose', value: '#E11D48' },
+  { name: 'Deep Burgundy', value: '#7F1D1D' },
+  { name: 'Charcoal Slate', value: '#18181B' },
   { name: 'Navy Deep', value: '#14213D' },
-  { name: 'Royal Blue', value: '#3563E9' },
+  { name: 'Royal Blue', value: '#2563EB' },
   { name: 'Teal Emerald', value: '#0D9488' },
-  { name: 'Slate Gray', value: '#334155' },
-  { name: 'Violet Indigo', value: '#6D28D9' },
   { name: 'Forest Green', value: '#15803D' },
-  { name: 'Burgundy Crimson', value: '#831843' },
-  { name: 'Charcoal Black', value: '#18181B' },
 ];
 
-export const FONT_OPTIONS = [
-  { label: 'Plus Jakarta Sans (Modern & Clean)', value: 'Plus Jakarta Sans', fontClass: 'font-sans' },
-  { label: 'Inter (Professional SaaS)', value: 'Inter', fontClass: 'font-sans' },
-  { label: 'Merriweather (Classic Editorial Serif)', value: 'Merriweather', fontClass: 'font-serif' },
-  { label: 'Playfair Display (Executive Editorial)', value: 'Playfair Display', fontClass: 'font-serif' },
-  { label: 'JetBrains Mono (Technical / Dev)', value: 'JetBrains Mono', fontClass: 'font-mono' },
+export interface FontOption {
+  label: string;
+  value: string;
+  category: 'Sans' | 'Serif' | 'Display' | 'Mono';
+  sample: string;
+}
+
+export const FONT_OPTIONS: FontOption[] = [
+  { label: 'Outfit', value: 'Outfit', category: 'Display', sample: 'Geometric & bold modern' },
+  { label: 'Plus Jakarta Sans', value: 'Plus Jakarta Sans', category: 'Sans', sample: 'Crisp contemporary studio' },
+  { label: 'Manrope', value: 'Manrope', category: 'Sans', sample: 'Balanced neo-grotesque' },
+  { label: 'DM Sans', value: 'DM Sans', category: 'Sans', sample: 'Clean editorial readability' },
+  { label: 'Inter', value: 'Inter', category: 'Sans', sample: 'Neutral utility sans' },
+  { label: 'Oswald', value: 'Oswald', category: 'Display', sample: 'Condensed high-impact' },
+  { label: 'Cormorant Garamond', value: 'Cormorant Garamond', category: 'Serif', sample: 'Luxury high-contrast serif' },
+  { label: 'Playfair Display', value: 'Playfair Display', category: 'Serif', sample: 'Executive editorial serif' },
+  { label: 'Lora', value: 'Lora', category: 'Serif', sample: 'Refined literary prose' },
+  { label: 'Merriweather', value: 'Merriweather', category: 'Serif', sample: 'Classic formal print' },
+  { label: 'Source Serif 4', value: 'Source Serif 4', category: 'Serif', sample: 'Academic & legal authority' },
+  { label: 'JetBrains Mono', value: 'JetBrains Mono', category: 'Mono', sample: 'Sharp developer mono' },
+  { label: 'IBM Plex Mono', value: 'IBM Plex Mono', category: 'Mono', sample: 'Structured engineering mono' },
 ];

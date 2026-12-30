@@ -1,6 +1,6 @@
 {
   "name": "ResumeCraft",
-  "description": "Professional Resume Builder & Editor with 8 distinct templates, real-time live preview, ATS analysis, AI-assisted writing, and PDF export.",
+  "description": "Professional Resume Builder & Editor with 12 distinct templates, 13 fonts, custom sections, live Resume Coach AI agent, ATS analysis, and PDF export.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Resume } from '../types/resume';
+import { ExtraSectionsBlock } from './ExtraSectionsBlock';
 
 interface TemplateProps {
   resume: Resume;
@@ -228,6 +229,13 @@ export const ClassicTemplate: React.FC<TemplateProps> = ({ resume }) => {
           </ul>
         </section>
       )}
+
+      <ExtraSectionsBlock
+        resume={resume}
+        primary={primary}
+        headingClassName="text-sm font-bold uppercase tracking-wider mb-2 pb-1 border-b border-slate-300"
+        skip={['internships', 'awards']}
+      />
     </div>
   );
 };

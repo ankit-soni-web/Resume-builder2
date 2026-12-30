@@ -1,5 +1,6 @@
 import React from 'react';
 import { Resume } from '../types/resume';
+import { ExtraSectionsBlock } from './ExtraSectionsBlock';
 
 interface TemplateProps {
   resume: Resume;
@@ -16,7 +17,7 @@ export const TechnicalTemplate: React.FC<TemplateProps> = ({ resume }) => {
   const langSkills = skills.filter(s => s.category === 'languages');
 
   return (
-    <div className="w-full text-slate-800 leading-normal font-sans">
+    <div className="w-full text-slate-800 leading-normal">
       {/* Header */}
       <header className="border-b-2 pb-3 mb-4" style={{ borderColor: primary }}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-2">
@@ -204,6 +205,14 @@ export const TechnicalTemplate: React.FC<TemplateProps> = ({ resume }) => {
             </ul>
           </section>
         )}
+      </div>
+
+      <div className="mt-2">
+        <ExtraSectionsBlock
+          resume={resume}
+          primary={primary}
+          headingClassName="text-xs font-bold uppercase tracking-wider pb-1 mb-2 border-b border-slate-200 font-mono"
+        />
       </div>
     </div>
   );

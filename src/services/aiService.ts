@@ -173,3 +173,37 @@ export async function checkGrammar(text: string) {
     };
   }
 }
+
+export async function askResumeCoach(params: {
+  resume: any;
+  question: string;
+  history?: Array<{ role: 'user' | 'assistant'; content: string }>;
+}) {
+  try {
+    const res = await fetch('/api/ai/coach', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    if (!res.ok) throw new Error(`Server returned ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    return {
+      success: true,
+      provider: 'local-engine',
+      reply: 'Offline mode active: check the live audit items above to strengthen your summary, metrics, skills, and extra sections.',
+      suggestions: [
+        {
+          id: 'offline-exp',
+          priority: 'high',
+          section: 'experience',
+          title: 'Quantify your top achievements',
+          explanation: 'Add real numbers, percentages, or scope details to your strongest experience bullets.',
+          actionLabel: 'Edit Experience',
+          actionType: 'jump',
+        },
+      ],
+    };
+  }
+}
+

@@ -13,6 +13,7 @@ export const DEFAULT_SECTION_ORDER: ResumeSectionKey[] = [
   'publications',
   'volunteer',
   'references',
+  'customSections',
 ];
 
 export const DEFAULT_SECTION_VISIBILITY: Record<ResumeSectionKey, boolean> = {
@@ -28,6 +29,7 @@ export const DEFAULT_SECTION_VISIBILITY: Record<ResumeSectionKey, boolean> = {
   publications: false,
   volunteer: false,
   references: false,
+  customSections: true,
 };
 
 export function createEmptyResume(templateId: TemplateId = 'classic', title = 'Untitled Resume'): Resume {
@@ -58,6 +60,7 @@ export function createEmptyResume(templateId: TemplateId = 'classic', title = 'U
     publications: [],
     volunteer: [],
     references: [],
+    customSections: [],
     sectionVisibility: { ...DEFAULT_SECTION_VISIBILITY },
     sectionOrder: [...DEFAULT_SECTION_ORDER],
     design: {
@@ -67,8 +70,8 @@ export function createEmptyResume(templateId: TemplateId = 'classic', title = 'U
       lineHeight: 'normal',
       margins: 'normal',
       sectionSpacing: 'normal',
-      primaryColor: '#14213D',
-      headingStyle: 'left-bar',
+      primaryColor: '#DC2626',
+      headingStyle: 'underline',
       paperSize: 'a4',
       showPhoto: false,
       showPageNumbers: true,

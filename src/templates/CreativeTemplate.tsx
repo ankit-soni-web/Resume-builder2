@@ -1,5 +1,6 @@
 import React from 'react';
 import { Resume } from '../types/resume';
+import { ExtraSectionsBlock } from './ExtraSectionsBlock';
 
 interface TemplateProps {
   resume: Resume;
@@ -10,7 +11,7 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ resume }) => {
   const primary = design.primaryColor || '#EC4899';
 
   return (
-    <div className="w-full text-slate-800 leading-normal font-sans">
+    <div className="w-full text-slate-800 leading-normal">
       {/* Creative Header */}
       <header className="mb-6 pb-4 border-b-2" style={{ borderColor: primary }}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -160,6 +161,15 @@ export const CreativeTemplate: React.FC<TemplateProps> = ({ resume }) => {
             </ul>
           </section>
         )}
+      </div>
+
+      <div className="mt-2">
+        <ExtraSectionsBlock
+          resume={resume}
+          primary={primary}
+          headingClassName="text-xs font-bold uppercase tracking-wider pb-1 mb-2 border-b border-slate-200"
+          skip={['awards']}
+        />
       </div>
     </div>
   );

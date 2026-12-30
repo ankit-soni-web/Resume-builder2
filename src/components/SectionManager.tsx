@@ -1,6 +1,6 @@
 import React from 'react';
 import { Resume, ResumeSectionKey } from '../types/resume';
-import { Eye, EyeOff, ChevronUp, ChevronDown, Check } from 'lucide-react';
+import { Eye, EyeOff, ChevronUp, ChevronDown } from 'lucide-react';
 
 interface Props {
   resume: Resume;
@@ -20,66 +20,74 @@ const SECTION_LABELS: Record<ResumeSectionKey, string> = {
   publications: 'Publications & Research',
   volunteer: 'Volunteer Experience',
   references: 'Professional References',
+  customSections: 'Custom Sections & Explanations',
 };
 
 export const SectionManager: React.FC<Props> = ({ resume, onChange }) => {
+  const order = resume.sectionOrder.includes('customSections')
+    ? resume.sectionOrder
+    : [...resume.sectionOrder, 'customSections' as ResumeSectionKey];
+
   const toggleVisibility = (key: ResumeSectionKey) => {
     onChange({
       ...resume,
+      sectionOrder: order,
       sectionVisibility: {
         ...resume.sectionVisibility,
-        [key]: !resume.sectionVisibility[key],
+        [key]: !(resume.sectionVisibility[key] ?? true),
       },
     });
   };
 
   const moveSection = (index: number, direction: 'up' | 'down') => {
-    const order = [...resume.sectionOrder];
+    const next = [...order];
     const targetIdx = direction === 'up' ? index - 1 : index + 1;
-    if (targetIdx < 0 || targetIdx >= order.length) return;
-    const temp = order[index];
-    order[index] = order[targetIdx];
-    order[targetIdx] = temp;
+    if (targetIdx < 0 || targetIdx >= next.length) return;
+    const temp = next[index];
+    next[index] = next[targetIdx];
+    next[targetIdx] = temp;
     onChange({
       ...resume,
-      sectionOrder: order,
+      sectionOrder: next,
     });
   };
 
   return (
     <div className="space-y-4">
-      <div className="pb-2 border-b border-slate-100">
-        <h3 className="text-sm font-bold text-slate-900">Manage Resume Sections</h3>
-        <p className="text-xs text-slate-500">Show, hide, and reorder sections to fit your career narrative.</p>
+      <div className="pb-2 border-b border-[#26262C]">
+        <h3 className="text-sm font-bold text-[#F4F4F5]">Manage Resume Sections</h3>
+        <p className="text-xs text-[#A1A1AA]">Show, hide, and reorder sections to shape your narrative.</p>
       </div>
 
       <div className="space-y-2">
-        {resume.sectionOrder.map((key, index) => {
-          const isVisible = resume.sectionVisibility[key];
+        {order.map((key, index) => {
+          const isVisible = resume.sectionVisibility[key] ?? true;
           const isPersonal = key === 'personalInfo';
 
           return (
             <div
               key={key}
               className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 transition-colors ${
-                isVisible ? 'bg-white border-slate-200' : 'bg-slate-50/70 border-slate-200/60 opacity-60'
+                isVisible
+                  ? 'bg-[#16161A] border-[#26262C]'
+                  : 'bg-[#09090B] border-[#26262C]/60 opacity-55'
               }`}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   disabled={isPersonal}
                   onClick={() => toggleVisibility(key)}
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed ${
                     isVisible
-                      ? 'text-blue-600 bg-blue-50 hover:bg-blue-100'
-                      : 'text-slate-400 bg-slate-100 hover:bg-slate-200'
+                      ? 'text-[#F87171] bg-[#DC2626]/15 hover:bg-[#DC2626]/25'
+                      : 'text-[#71717A] bg-[#26262C] hover:text-[#F4F4F5]'
                   }`}
                   title={isVisible ? 'Hide Section' : 'Show Section'}
                 >
                   {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                 </button>
-                <span className={`text-xs font-semibold ${isVisible ? 'text-slate-800' : 'text-slate-500'}`}>
+                <span className={`text-xs font-semibold ${isVisible ? 'text-[#F4F4F5]' : 'text-[#71717A]'}`}>
                   {SECTION_LABELS[key] || key}
                 </span>
               </div>
@@ -89,15 +97,15 @@ export const SectionManager: React.FC<Props> = ({ resume, onChange }) => {
                   type="button"
                   disabled={index === 0}
                   onClick={() => moveSection(index, 'up')}
-                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                  className="p-1 text-[#71717A] hover:text-[#F4F4F5] disabled:opacity-20 cursor-pointer"
                 >
                   <ChevronUp className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
-                  disabled={index === resume.sectionOrder.length - 1}
+                  disabled={index === order.length - 1}
                   onClick={() => moveSection(index, 'down')}
-                  className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 cursor-pointer"
+                  className="p-1 text-[#71717A] hover:text-[#F4F4F5] disabled:opacity-20 cursor-pointer"
                 >
                   <ChevronDown className="w-3.5 h-3.5" />
                 </button>

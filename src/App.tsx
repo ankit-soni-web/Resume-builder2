@@ -14,7 +14,7 @@ export default function App() {
   const [resumes, setResumes] = useState<Resume[]>(() => getStoredResumes());
   const [activeResumeId, setActiveResumeIdState] = useState<string>(() => {
     const savedActive = getActiveResumeId();
-    if (savedActive && getStoredResumes().some(r => r.id === savedActive)) {
+    if (savedActive && getStoredResumes().some((r) => r.id === savedActive)) {
       return savedActive;
     }
     return getStoredResumes()[0]?.id || SAMPLE_RESUMES[0].id;
@@ -25,11 +25,10 @@ export default function App() {
     setResumes(loaded);
   };
 
-  // Find active resume
-  const activeResume = resumes.find(r => r.id === activeResumeId) || resumes[0] || SAMPLE_RESUMES[0];
+  const activeResume = resumes.find((r) => r.id === activeResumeId) || resumes[0] || SAMPLE_RESUMES[0];
 
   const handleUpdateResume = (updated: Resume) => {
-    setResumes(prev => prev.map(r => (r.id === updated.id ? updated : r)));
+    setResumes((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
   };
 
   const handleSelectResume = (id: string) => {
@@ -38,7 +37,7 @@ export default function App() {
   };
 
   const handleCreateNewResume = () => {
-    const newResume = createEmptyResume('classic', 'New Professional Resume');
+    const newResume = createEmptyResume('obsidian', 'New Professional Resume');
     saveResume(newResume);
     refreshResumes();
     handleSelectResume(newResume.id);
@@ -46,7 +45,6 @@ export default function App() {
   };
 
   const handleSelectTemplate = (templateId: string) => {
-    // Apply template to active resume while keeping all data intact
     const updated: Resume = {
       ...activeResume,
       design: {
@@ -60,9 +58,8 @@ export default function App() {
   };
 
   const handleOpenSampleResume = (resumeId: string) => {
-    const sample = SAMPLE_RESUMES.find(s => s.id === resumeId);
+    const sample = SAMPLE_RESUMES.find((s) => s.id === resumeId);
     if (sample) {
-      // Ensure it exists in stored resumes
       saveResume(sample);
       refreshResumes();
       handleSelectResume(sample.id);
@@ -70,21 +67,18 @@ export default function App() {
     }
   };
 
-  // Listen to popstate or window history if needed
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans selection:bg-blue-500/20 selection:text-blue-900">
-      {/* Global Navbar */}
+    <div className="min-h-screen bg-[#09090B] text-[#F4F4F5] font-sans selection:bg-[#DC2626]/30 selection:text-white">
       <Navbar
         activePage={currentPage}
         onNavigate={setCurrentPage}
         onNewResume={handleCreateNewResume}
       />
 
-      {/* Pages View Routing */}
       {currentPage === 'landing' && (
         <LandingPage
           onNavigate={setCurrentPage}
